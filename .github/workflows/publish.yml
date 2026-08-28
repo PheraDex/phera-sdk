@@ -1,0 +1,44 @@
+# Publishes @phera/sdk to npm when a version tag is pushed.
+#
+# There is no npm token anywhere in this repository or in its secrets. npm's trusted publishing exchanges the
+# short-lived OIDC token GitHub mints for this exact workflow, in this exact repository, for publish rights --
+# so the credential cannot be copied, leaked or reused, and it expires with the job.
+#
+# `id-token: write` is what allows that token to be minted; without it the publish falls back to looking for a
+# token and fails. npm is upgraded explicitly because trusted publishing needs 11.5.1 or newer, and a runner
+# image can ship an older one.
+name: publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: npm install -g npm@latest
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      - run: npm run build
+
+      # The suite reads the live chain. A throttled public RPC fails the job rather than publishing something
+      # unverified; re-run it from the Actions tab when that happens.
+      - run: npm test
+
+      - run: npm publish --access public
