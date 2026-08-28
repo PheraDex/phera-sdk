@@ -1,0 +1,52 @@
+{
+  "name": "@phera/sdk",
+  "version": "1.0.0",
+  "description": "Build a launchpad on PHERA. Trade bonding curves and concentrated-liquidity pools, read markets, and create tokens on Robinhood Chain.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types \"test/*.test.ts\"",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "peerDependencies": {
+    "viem": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.0",
+    "typescript": "^5.6.0",
+    "viem": "^2.21.0"
+  },
+  "keywords": [
+    "phera",
+    "launchpad",
+    "bonding-curve",
+    "clmm",
+    "dex",
+    "robinhood-chain",
+    "defi",
+    "evm"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
