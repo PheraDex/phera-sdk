@@ -31,6 +31,21 @@ export const robinhoodChain = defineChain({
  * Reads need nothing but an RPC. Writes need a `walletClient`. Only `createLaunch` contacts PHERA at all —
  * every other call goes straight to the chain, so trading keeps working whatever happens to our servers.
  */
+/*
+ * The public Robinhood Chain endpoint rate-limits per IP in 60-second windows, and answers a throttled call
+ * with HTTP 429 plus `Retry-After: 48`. viem does NOT wait for that header here: measured against viem 2.56.0,
+ * a defaulted transport gave up after 1.3 SECONDS against a server asking for 48 -- so the SDK was turning a
+ * throttle that resolves itself into a hard failure for every caller.
+ *
+ * viem backs off as `retryDelay * 2^attempt`, so 4s over four attempts spans 4 + 8 + 16 + 32 = 60 seconds,
+ * which is exactly the window the endpoint documents. A call that still fails after that is a real failure
+ * and is thrown, because a read that silently returns nothing is worse than one that says it could not run.
+ *
+ * Pass your own `publicClient` to choose different behaviour.
+ */
+const RPC_RETRY_COUNT = 4;
+const RPC_RETRY_DELAY_MS = 4_000;
+
 export class Phera {
   readonly deployment: PheraDeployment;
   readonly publicClient: PublicClient;
@@ -43,7 +58,10 @@ export class Phera {
     const chainId = options.chainId ?? ROBINHOOD_CHAIN_ID;
     this.deployment = deploymentFor(chainId);
     this.publicClient = options.publicClient
-      ?? createPublicClient({ chain: robinhoodChain, transport: http(options.rpcUrl) });
+      ?? createPublicClient({
+        chain: robinhoodChain,
+        transport: http(options.rpcUrl, { retryCount: RPC_RETRY_COUNT, retryDelay: RPC_RETRY_DELAY_MS }),
+      });
     this.walletClient = options.walletClient;
     this.apiUrl = (options.apiUrl ?? PHERA_API).replace(/\/+$/, "");
     this.attestorUrl = (options.attestorUrl ?? PHERA_ATTESTOR).replace(/\/+$/, "");
