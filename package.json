@@ -1,6 +1,6 @@
 {
   "name": "@phera/sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Build a launchpad on PHERA. Trade bonding curves and concentrated-liquidity pools, read markets, and create tokens on Robinhood Chain.",
   "license": "MIT",
   "type": "module",
