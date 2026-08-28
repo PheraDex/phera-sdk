@@ -33,12 +33,22 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run typecheck
+      # A tag can be re-pushed -- moving one to a corrected commit is ordinary -- and npm refuses to publish
+      # over a version that already exists. Without this the job fails loudly on a package that is perfectly
+      # fine, which trains everyone to ignore the notification.
+      - id: check
+        run: |
+          LOCAL=$(node -p "require('./package.json').version")
+          if npm view "@phera/sdk@$LOCAL" version >/dev/null 2>&1; then
+            echo "@phera/sdk@$LOCAL is already on npm; nothing to publish."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - run: npm run build
-
-      # The suite reads the live chain. A throttled public RPC fails the job rather than publishing something
-      # unverified; re-run it from the Actions tab when that happens.
-      - run: npm test
-
-      - run: npm publish --access public
+      # ONE verification pass, not two. `prepublishOnly` already runs typecheck, the suite and the build, and
+      # the suite reads a public RPC that rate-limits per IP in 60-second windows -- so running those steps
+      # separately here fired the whole suite twice, seconds apart, and tripped the limit on the second pass.
+      # Measured: the first tagged run failed in 54 seconds for exactly this reason.
+      - if: steps.check.outputs.skip == 'false'
+        run: npm publish --access public
