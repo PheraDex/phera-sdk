@@ -46,6 +46,10 @@ Trading, quoting, swapping, providing liquidity and reading markets call the con
 
 ## What the chain gates
 
+> **`createLaunch` is not live yet.** The signing service it calls is being deployed; every other call in this
+> package works today against the deployed contracts. This note goes away when the service is up — no new
+> version of the SDK is needed for it to start working.
+
 Creating a launch. `LaunchFactory` requires an EIP-712 media attestation signed by PHERA's attestor, checked on-chain. The SDK obtains it for you: still no registration and no key, but the request travels through PHERA's signer.
 
 ```ts
