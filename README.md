@@ -10,6 +10,20 @@ Both of those are properties of the deployed contracts, not defaults you overrid
 npm install @phera/sdk viem
 ```
 
+## Try it without writing code
+
+```bash
+npx @phera/sdk markets              # every launch, live from the chain
+npx @phera/sdk quote HOOD 0.001     # what a buy returns, priced by the curve
+npx @phera/sdk info HOOD            # identity, state, reserves, fee split
+npx @phera/sdk quotes               # the assets a launch can be paired against
+npx @phera/sdk protocol             # the constants every launch is built on
+npx @phera/sdk --help
+```
+
+The command line is **read-only**: it holds no keys, takes no wallet and cannot move funds. Add `--json` to
+any command to pipe it somewhere else.
+
 ## Quick start
 
 ```ts
