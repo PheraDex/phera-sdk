@@ -146,6 +146,16 @@ All of them are the same value in ETH terms at the moment they were registered �
 - **Anti-sniper**: a protected launch charges a decaying surcharge for its first six seconds. `quote()` reads the fee the curve will actually charge, not the base.
 - **Approvals** are exact, never unbounded, and skipped when the existing allowance already covers the trade.
 
+## Supply-chain notes
+
+For anyone auditing this package before running it — the right instinct:
+
+- **Zero runtime dependencies.** `npm view @phera/sdk dependencies` returns nothing; the only peer is `viem`, which you install yourself.
+- **Nothing runs on install.** No `postinstall`, no `preinstall`, no install scripts of any kind.
+- **The published files are plain `tsc` output** — eight unminified JavaScript files whose longest line is ~300 characters. The tarball rebuilds byte-identically from this repository: `npm ci && npm run build`.
+- **The CLI is read-only by construction** — it holds no keys, takes no wallet and cannot move funds. `test/cli.test.ts` enforces that with a test, not a promise.
+- **Scanners may flag "obfuscated code" in viem's dependency tree.** The packed-looking files are `@adraffy/ens-normalize` — compressed Unicode tables carrying the ENS name-normalization spec data, not hidden logic. Both viem and ethers ship them, so the same alert appears on essentially every Ethereum package. Nothing in `@phera/sdk`'s own files is minified or packed.
+
 ## License
 
 MIT
